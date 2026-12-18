@@ -145,9 +145,27 @@
   footer{ flex-shrink:0; display:flex; justify-content:center; gap:0.6em; padding-top:2vh; }
   .prikk{ width:8px; height:8px; border-radius:50%; background:var(--hairline); transition:background 0.4s ease; }
   .prikk.aktiv{ background:var(--brass); }
+
+  /* ---- Julepynt: juletre i bakgrunnen ---- */
+  header, main, footer{ position:relative; z-index:1; }
+  #juletre{
+    position:fixed; right:2vw; bottom:3vh; height:84vh; z-index:0;
+    pointer-events:none; transition: opacity 1s ease;
+  }
+  #juletre svg{ height:100%; width:auto; display:block; overflow:visible; }
+  body.jul .slide.melding{ max-width: 64%; }
+  body.jul.tre-dempet #juletre{ opacity:0.16; }
+  .tre-glod{ animation: treGlod 6s ease-in-out infinite; }
+  @keyframes treGlod{ 0%,100%{ opacity:0.55; } 50%{ opacity:0.85; } }
+  .lys{ animation-name: lysBlink; animation-iteration-count:infinite; animation-timing-function:ease-in-out; }
+  @keyframes lysBlink{ 0%,100%{ opacity:1; } 45%{ opacity:0.2; } 60%{ opacity:0.9; } }
+  .stjerne-glod{ animation: stjerneGlod 3s ease-in-out infinite; transform-origin:200px 52px; }
+  @keyframes stjerneGlod{ 0%,100%{ opacity:0.55; transform:scale(0.92); } 50%{ opacity:1; transform:scale(1.08); } }
 </style>
 </head>
 <body>
+
+<div id="juletre" aria-hidden="true"></div>
 
 <header>
   <div class="sameie-navn" id="sameieNavn">Infoskjerm</div>
@@ -216,6 +234,7 @@
   };
 
   /* ============ Felles innstillinger ============ */
+  var JULEPYNT = true;   // sett til false etter jul for å fjerne juletreet
   var VIS_SEKUNDER_STANDARD = 20;
   var RELOAD_KL_TIME = 4;
 
@@ -512,6 +531,11 @@
       if(j === i) slides[j].className = slides[j].className.replace(' aktiv','') + ' aktiv';
       else slides[j].className = slides[j].className.replace(' aktiv','');
     }
+    if(slides[i]){
+      var c = slides[i].className;
+      var dempet = c.indexOf('avganger-slide') > -1 || c.indexOf('vaer-slide') > -1 || c.indexOf('med-bilde') > -1;
+      document.body.className = document.body.className.replace(/\s*tre-dempet/g, '') + (dempet ? ' tre-dempet' : '');
+    }
     for(var k=0; k<prikker.length; k++){
       if(k === i) prikker[k].className = 'prikk aktiv';
       else prikker[k].className = 'prikk';
@@ -546,7 +570,153 @@
     }
   }
 
+  /* ============ Julepynt: juletre ============ */
+  function lagJuletre(){
+    var el = document.getElementById('juletre');
+    if(!JULEPYNT || !el){ if(el) el.style.display = 'none'; return; }
+    document.body.className += ' jul';
+
+    var froe = 20261224;
+    function tilfeldig(){ // fast "tilfeldighet" så treet ser likt ut hver gang
+      froe = (froe * 16807) % 2147483647;
+      return (froe - 1) / 2147483646;
+    }
+    var CX = 200;
+    var lag = [ // [topp, bunn, halv bredde]
+      [62, 200, 88], [130, 310, 130], [215, 425, 168], [305, 545, 205]
+    ];
+    function halvBredde(y){
+      var b = 0;
+      for(var i=0;i<lag.length;i++){
+        var L = lag[i];
+        if(y >= L[0] && y <= L[1]) b = Math.max(b, L[2] * (y - L[0]) / (L[1] - L[0]));
+      }
+      return b;
+    }
+
+    var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 640">';
+    svg += '<defs>'
+      + '<linearGradient id="gran" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#2f7a4d"/><stop offset="0.55" stop-color="#1d5a37"/><stop offset="1" stop-color="#123d26"/></linearGradient>'
+      + '<radialGradient id="glodTre" cx="0.5" cy="0.55" r="0.5"><stop offset="0" stop-color="#ffcf7a" stop-opacity="0.22"/><stop offset="1" stop-color="#ffcf7a" stop-opacity="0"/></radialGradient>'
+      + '<radialGradient id="glodStjerne" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#ffe6a0" stop-opacity="0.9"/><stop offset="1" stop-color="#ffe6a0" stop-opacity="0"/></radialGradient>'
+      + '<linearGradient id="stamme" x1="0" x2="1"><stop offset="0" stop-color="#6b4528"/><stop offset="1" stop-color="#3e2716"/></linearGradient>';
+    var lysFarger = ['#ffd27a', '#ff6b6b', '#7fd3ff', '#9dff9a', '#ffb3f0'];
+    for(var f=0; f<lysFarger.length; f++){
+      svg += '<radialGradient id="lg' + f + '"><stop offset="0" stop-color="#fff" stop-opacity="1"/><stop offset="0.25" stop-color="' + lysFarger[f] + '" stop-opacity="0.95"/><stop offset="1" stop-color="' + lysFarger[f] + '" stop-opacity="0"/></radialGradient>';
+    }
+    var kuleFarger = [['#d64045','#8f1d22'], ['#e3b04b','#9a6b16'], ['#3f7fd1','#1d4580'], ['#c9c9d6','#7d7d8c'], ['#a04bd6','#5c1d85']];
+    for(var g=0; g<kuleFarger.length; g++){
+      svg += '<radialGradient id="kg' + g + '" cx="0.35" cy="0.3" r="0.75"><stop offset="0" stop-color="#fff" stop-opacity="0.85"/><stop offset="0.2" stop-color="' + kuleFarger[g][0] + '"/><stop offset="1" stop-color="' + kuleFarger[g][1] + '"/></radialGradient>';
+    }
+    svg += '</defs>';
+
+    // varm glød bak treet
+    svg += '<ellipse class="tre-glod" cx="200" cy="330" rx="260" ry="320" fill="url(#glodTre)"/>';
+
+    // stamme
+    svg += '<rect x="182" y="530" width="36" height="55" rx="4" fill="url(#stamme)"/>';
+
+    // grenlag (nederst først)
+    for(var l=lag.length-1; l>=0; l--){
+      var L = lag[l], top = L[0], bunn = L[1], hb = L[2];
+      var d = 'M' + CX + ' ' + top + ' L' + (CX + hb) + ' ' + bunn;
+      var buer = 5 + l;
+      var steg = (2 * hb) / buer;
+      for(var b=0; b<buer; b++){
+        var x1 = CX + hb - steg * b, x2 = x1 - steg;
+        d += ' Q' + ((x1 + x2) / 2) + ' ' + (bunn + 14) + ' ' + x2 + ' ' + bunn;
+      }
+      d += ' Z';
+      svg += '<path d="' + d + '" fill="url(#gran)" stroke="#0e2f1d" stroke-width="1.5" stroke-linejoin="round"/>';
+      // lysere kvister for tekstur
+      for(var n=0; n<14 + l*6; n++){
+        var ty = top + 25 + tilfeldig() * (bunn - top - 25);
+        var tb = halvBredde(ty) * 0.9;
+        var tx = CX - tb + tilfeldig() * 2 * tb;
+        var vinkel = tx < CX ? -1 : 1;
+        svg += '<path d="M' + tx.toFixed(1) + ' ' + ty.toFixed(1) + ' q' + (vinkel*9) + ' 6 ' + (vinkel*18) + ' 7" stroke="#3d8f5c" stroke-width="2" fill="none" opacity="0.55" stroke-linecap="round"/>';
+      }
+    }
+
+    // gullgirlander
+    var girlander = [160, 255, 345, 440, 510];
+    for(var gi=0; gi<girlander.length; gi++){
+      var y0 = girlander[gi], w0 = halvBredde(y0) * 0.92, w1 = halvBredde(y0 + 30) * 0.92;
+      svg += '<path d="M' + (CX - w0) + ' ' + y0 + ' Q' + CX + ' ' + (y0 + 55) + ' ' + (CX + w1) + ' ' + (y0 + 30) + '" stroke="#e8c66a" stroke-width="3" fill="none" stroke-dasharray="1 7" stroke-linecap="round" opacity="0.95"/>';
+    }
+
+    // julekuler
+    var kuler = [];
+    var forsok = 0;
+    while(kuler.length < 26 && forsok < 800){
+      forsok++;
+      var ky = 120 + tilfeldig() * 410;
+      var kb = halvBredde(ky) * 0.8;
+      if(kb < 15) continue;
+      var kx = CX - kb + tilfeldig() * 2 * kb;
+      var ok = true;
+      for(var q=0; q<kuler.length; q++){
+        var dx = kuler[q][0] - kx, dy = kuler[q][1] - ky;
+        if(dx*dx + dy*dy < 1300){ ok = false; break; }
+      }
+      if(ok) kuler.push([kx, ky]);
+    }
+    for(var k=0; k<kuler.length; k++){
+      var r = 8 + tilfeldig() * 5;
+      var kf = Math.floor(tilfeldig() * kuleFarger.length);
+      var kxs = kuler[k][0].toFixed(1), kys = kuler[k][1].toFixed(1);
+      svg += '<line x1="' + kxs + '" y1="' + (kuler[k][1] - r - 6).toFixed(1) + '" x2="' + kxs + '" y2="' + (kuler[k][1] - r).toFixed(1) + '" stroke="#e8c66a" stroke-width="1"/>'
+        + '<rect x="' + (kuler[k][0] - 2.5).toFixed(1) + '" y="' + (kuler[k][1] - r - 2).toFixed(1) + '" width="5" height="3" fill="#c9a467"/>'
+        + '<circle cx="' + kxs + '" cy="' + kys + '" r="' + r.toFixed(1) + '" fill="url(#kg' + kf + ')"/>';
+    }
+
+    // lysslynger som blinker
+    var slynger = [125, 200, 285, 380, 475];
+    for(var s2=0; s2<slynger.length; s2++){
+      var sy = slynger[s2];
+      var sb = halvBredde(sy) * 0.95, sb2 = halvBredde(sy + 35) * 0.95;
+      var antall = Math.round((sb + sb2) / 16);
+      for(var li=0; li<=antall; li++){
+        var t = li / antall;
+        var lx = (CX + sb) + ((CX - sb2) - (CX + sb)) * t;
+        var ly = sy + 35 * t + Math.sin(Math.PI * t) * 38;
+        var fi = Math.floor(tilfeldig() * lysFarger.length);
+        var varighet = (1.6 + tilfeldig() * 2.6).toFixed(2);
+        var forsink = (-tilfeldig() * 4).toFixed(2);
+        svg += '<g class="lys" style="animation-duration:' + varighet + 's;animation-delay:' + forsink + 's">'
+          + '<circle cx="' + lx.toFixed(1) + '" cy="' + ly.toFixed(1) + '" r="11" fill="url(#lg' + fi + ')"/>'
+          + '<circle cx="' + lx.toFixed(1) + '" cy="' + ly.toFixed(1) + '" r="2.6" fill="#fff8e0"/>'
+          + '</g>';
+      }
+    }
+
+    // stjerne på toppen
+    var stjerne = '';
+    for(var p=0; p<10; p++){
+      var rr = p % 2 === 0 ? 30 : 12.5;
+      var a = -Math.PI / 2 + p * Math.PI / 5;
+      stjerne += (p === 0 ? 'M' : 'L') + (200 + rr * Math.cos(a)).toFixed(1) + ' ' + (52 + rr * Math.sin(a)).toFixed(1) + ' ';
+    }
+    svg += '<circle class="stjerne-glod" cx="200" cy="52" r="58" fill="url(#glodStjerne)"/>';
+    svg += '<path d="' + stjerne + 'Z" fill="#ffd86b" stroke="#fff2c2" stroke-width="1.5" stroke-linejoin="round"/>';
+
+    // gaver under treet
+    var gaver = [[112, 560, 62, 48, '#c1373d', '#f1d27a'], [178, 575, 48, 38, '#2f6fb3', '#f4f1e8'], [238, 552, 70, 56, '#e0b44d', '#b5262d']];
+    for(var gv=0; gv<gaver.length; gv++){
+      var G = gaver[gv];
+      svg += '<rect x="' + G[0] + '" y="' + G[1] + '" width="' + G[2] + '" height="' + G[3] + '" rx="3" fill="' + G[4] + '"/>'
+        + '<rect x="' + (G[0] + G[2]/2 - 4) + '" y="' + G[1] + '" width="8" height="' + G[3] + '" fill="' + G[5] + '"/>'
+        + '<rect x="' + G[0] + '" y="' + (G[1] + G[3]/2 - 4) + '" width="' + G[2] + '" height="8" fill="' + G[5] + '"/>'
+        + '<ellipse cx="' + (G[0] + G[2]/2 - 9) + '" cy="' + (G[1] - 5) + '" rx="10" ry="6" fill="none" stroke="' + G[5] + '" stroke-width="4"/>'
+        + '<ellipse cx="' + (G[0] + G[2]/2 + 9) + '" cy="' + (G[1] - 5) + '" rx="10" ry="6" fill="none" stroke="' + G[5] + '" stroke-width="4"/>';
+    }
+
+    svg += '</svg>';
+    el.innerHTML = svg;
+  }
+
   /* ============ Oppstart ============ */
+  lagJuletre();
   hentMeldinger();
   hentAvganger();
   hentVaer();
