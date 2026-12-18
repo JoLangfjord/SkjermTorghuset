@@ -2,10 +2,16 @@
   "sameie": "Torghuset",
   "meldinger": [
     {
+      "type": "info",
+      "tittel": "God jul fra Styret 🎄",
+      "tekst": "Kjære naboer i Torghuset,\n\nNå som det er mørkt og kaldt ute, er det ekstra fint å se alle de hyggelige lysene som lyser opp Torghuset. Takk til alle som bidrar til å gjøre det koselig hos oss!\n\nEn liten påminnelse: Gavepapir skal i restavfall, ikke papir.\n\nStyret ønsker alle beboere en riktig god jul og et godt nytt år! ✨",
+      "dato": "18.12.2026"
+    },
+    {
       "type": "viktig",
-      "tittel": "Vannpumpe",
-      "tekst": "Til alle beboere og sameiere i Torghuset,\n\nRørteft som er vår rørlegger vil montere inn en justerbar pumpe, slik at trykket kan øke.\n\nTirsdag 17. november kl. 0800 – 1500- Ny pumpe blir montert inn. I dette tidsrommet blir vannet koblet av. Vannet blir da borte både i Hagehuset og Torghuset. Onsdag 18. november – det blir etablert ny strømtilkobling til den nye pumpa.\n\nStyret håper at dette skal bli en løsning som vil bli til det beste for alle våre beboere. Når trykket er justert inn vil vanntrykket øke både i Hagehuset og Torghuset, da vi har felles vannopplegg i begge sameiene",
-      "dato": "10.11.2026"
+      "tittel": "Børst av snøen før garasjen ❄️",
+      "tekst": "Nå som snøen og kulden er her, ber vi alle om å børste av så mye snø som mulig fra bilen før dere kjører ned i garasjen.\n\nSnøen smelter og blir til vann på garasjegulvet. Jo mindre snø som følger med inn, jo mindre vannansamling får vi.\n\nTakk for at du bidrar!",
+      "dato": "18.12.2026"
     },
     {
       "type": "viktig",
